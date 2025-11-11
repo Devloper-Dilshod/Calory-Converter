@@ -117,7 +117,7 @@ export function validateImageFile(file: File): { valid: boolean; error?: string 
   if (!validTypes.includes(file.type)) {
     return {
       valid: false,
-      error: 'Invalid file type. Please upload a JPEG, PNG, GIF, WEBP, or AVIF image.'
+      error: 'Noto\'g\'ri fayl turi. Iltimos, JPEG, PNG, GIF, WEBP yoki AVIF rasmini yuklang.'
     };
   }
 
@@ -125,7 +125,7 @@ export function validateImageFile(file: File): { valid: boolean; error?: string 
   if (hasNonEnglishChars) {
     return {
       valid: false,
-      error: 'Filename must contain only English letters and numbers.'
+      error: 'Fayl nomi faqat ingliz harflari va raqamlardan iborat bo\'lishi kerak.'
     };
   }
 

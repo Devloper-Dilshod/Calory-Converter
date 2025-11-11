@@ -88,8 +88,8 @@ export default function CalorieConverter() {
   const handleAISearch = async () => {
     if (!searchQuery.trim()) {
       toast({
-        title: 'Error',
-        description: 'Please enter a food name to search',
+        title: 'Xato',
+        description: 'Iltimos, oziq-ovqat nomini kiriting',
         variant: 'destructive'
       });
       return;
@@ -107,14 +107,14 @@ export default function CalorieConverter() {
       });
 
       toast({
-        title: 'AI Search Complete',
-        description: 'Nutritional information retrieved successfully'
+        title: 'AI Qidiruv Yakunlandi',
+        description: 'Ozuqaviy ma\'lumotlar muvaffaqiyatli olindi'
       });
     } catch (error) {
       console.error('AI search error:', error);
       toast({
-        title: 'AI Search Failed',
-        description: error instanceof Error ? error.message : 'Failed to search with AI',
+        title: 'AI Qidiruv Muvaffaqiyatsiz',
+        description: error instanceof Error ? error.message : 'AI bilan qidirishda xatolik yuz berdi',
         variant: 'destructive'
       });
     } finally {
@@ -129,7 +129,7 @@ export default function CalorieConverter() {
     const validation = validateImageFile(file);
     if (!validation.valid) {
       toast({
-        title: 'Invalid File',
+        title: 'Noto\'g\'ri Fayl',
         description: validation.error,
         variant: 'destructive'
       });
@@ -147,8 +147,8 @@ export default function CalorieConverter() {
       
       if (compressionResult.wasCompressed) {
         toast({
-          title: 'Image Compressed',
-          description: `Original: ${formatFileSize(compressionResult.originalSize)} → Compressed: ${formatFileSize(compressionResult.finalSize)}`
+          title: 'Rasm Siqildi',
+          description: `Asl: ${formatFileSize(compressionResult.originalSize)} → Siqilgan: ${formatFileSize(compressionResult.finalSize)}`
         });
       }
 
@@ -160,7 +160,7 @@ export default function CalorieConverter() {
         .upload(fileName, compressionResult.file);
 
       if (uploadError) {
-        throw new Error(`Upload failed: ${uploadError.message}`);
+        throw new Error(`Yuklash muvaffaqiyatsiz: ${uploadError.message}`);
       }
 
       setUploadProgress(60);
@@ -187,14 +187,14 @@ export default function CalorieConverter() {
 
           setUploadProgress(100);
           toast({
-            title: 'Analysis Complete',
-            description: 'Food image analyzed successfully'
+            title: 'Tahlil Yakunlandi',
+            description: 'Ovqat rasmi muvaffaqiyatli tahlil qilindi'
           });
         } catch (error) {
           console.error('Image analysis error:', error);
           toast({
-            title: 'Analysis Failed',
-            description: error instanceof Error ? error.message : 'Failed to analyze image',
+            title: 'Tahlil Muvaffaqiyatsiz',
+            description: error instanceof Error ? error.message : 'Rasmni tahlil qilishda xatolik yuz berdi',
             variant: 'destructive'
           });
         } finally {
@@ -206,8 +206,8 @@ export default function CalorieConverter() {
     } catch (error) {
       console.error('Upload error:', error);
       toast({
-        title: 'Upload Failed',
-        description: error instanceof Error ? error.message : 'Failed to upload image',
+        title: 'Yuklash Muvaffaqiyatsiz',
+        description: error instanceof Error ? error.message : 'Rasmni yuklashda xatolik yuz berdi',
         variant: 'destructive'
       });
     } finally {
@@ -223,11 +223,11 @@ export default function CalorieConverter() {
           <div className="flex items-center justify-center gap-2 mb-2">
             <Apple className="w-10 h-10 text-primary" />
             <h1 className="text-4xl xl:text-5xl font-bold text-foreground">
-              Calorie Converter
+              Kaloriya Konvertori
             </h1>
           </div>
           <p className="text-muted-foreground text-base xl:text-lg max-w-2xl mx-auto">
-            Quickly look up the calorie content and nutritional information of various foods
+            Turli xil oziq-ovqatlarning kaloriya miqdori va ozuqaviy ma'lumotlarini tez qidiring
           </p>
         </div>
 
@@ -235,10 +235,10 @@ export default function CalorieConverter() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Search className="w-5 h-5 text-primary" />
-              Search for Food
+              Oziq-ovqat Qidirish
             </CardTitle>
             <CardDescription>
-              Enter a food name or upload an image to find calorie content
+              Kaloriya miqdorini bilish uchun oziq-ovqat nomini kiriting yoki rasm yuklang
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -247,7 +247,7 @@ export default function CalorieConverter() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
                   type="text"
-                  placeholder="e.g., Apple, Chicken, Rice..."
+                  placeholder="Masalan: Olma, Tovuq, Guruch..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleAISearch()}
@@ -263,12 +263,12 @@ export default function CalorieConverter() {
                 {aiSearching ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Searching...
+                    Qidirilmoqda...
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4 mr-2" />
-                    AI Search
+                    AI Qidiruv
                   </>
                 )}
               </Button>
@@ -276,7 +276,7 @@ export default function CalorieConverter() {
 
             <div className="flex items-center gap-4">
               <div className="flex-1 h-px bg-border" />
-              <span className="text-sm text-muted-foreground">or</span>
+              <span className="text-sm text-muted-foreground">yoki</span>
               <div className="flex-1 h-px bg-border" />
             </div>
 
@@ -297,12 +297,12 @@ export default function CalorieConverter() {
                 {isUploading ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Uploading...
+                    Yuklanmoqda...
                   </>
                 ) : (
                   <>
                     <Upload className="w-4 h-4 mr-2" />
-                    Upload Food Image
+                    Ovqat Rasmini Yuklash
                   </>
                 )}
               </Button>
@@ -311,16 +311,16 @@ export default function CalorieConverter() {
                 <div className="space-y-2">
                   <Progress value={uploadProgress} className="h-2" />
                   <p className="text-sm text-muted-foreground text-center">
-                    {uploadProgress < 40 && 'Compressing image...'}
-                    {uploadProgress >= 40 && uploadProgress < 70 && 'Uploading...'}
-                    {uploadProgress >= 70 && uploadProgress < 100 && 'Analyzing with AI...'}
-                    {uploadProgress === 100 && 'Complete!'}
+                    {uploadProgress < 40 && 'Rasm siqilmoqda...'}
+                    {uploadProgress >= 40 && uploadProgress < 70 && 'Yuklanmoqda...'}
+                    {uploadProgress >= 70 && uploadProgress < 100 && 'AI tahlil qilmoqda...'}
+                    {uploadProgress === 100 && 'Tayyor!'}
                   </p>
                 </div>
               )}
 
               <p className="text-xs text-muted-foreground text-center">
-                Supported formats: JPEG, PNG, GIF, WEBP, AVIF • Max size: 1MB (auto-compressed)
+                Qo'llab-quvvatlanadigan formatlar: JPEG, PNG, GIF, WEBP, AVIF • Maksimal hajm: 1MB (avtomatik siqiladi)
               </p>
             </div>
 
@@ -348,8 +348,8 @@ export default function CalorieConverter() {
 
             {searchQuery && filteredFoods.length === 0 && (
               <div className="text-center py-8 text-muted-foreground">
-                <p>No foods found matching "{searchQuery}"</p>
-                <p className="text-sm mt-2">Try searching for common foods like fruits, vegetables, or meats</p>
+                <p>"{searchQuery}" ga mos oziq-ovqat topilmadi</p>
+                <p className="text-sm mt-2">Mevalar, sabzavotlar yoki go'shtlar kabi umumiy oziq-ovqatlarni qidiring</p>
               </div>
             )}
           </CardContent>
@@ -360,13 +360,13 @@ export default function CalorieConverter() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <ImageIcon className="w-5 h-5 text-primary" />
-                Uploaded Image
+                Yuklangan Rasm
               </CardTitle>
             </CardHeader>
             <CardContent>
               <img
                 src={uploadedImageUrl}
-                alt="Uploaded food"
+                alt="Yuklangan ovqat"
                 className="w-full max-w-md mx-auto rounded-lg border-2 border-border"
               />
             </CardContent>
@@ -378,10 +378,10 @@ export default function CalorieConverter() {
             <CardHeader className="bg-accent/10">
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-accent" />
-                AI Analysis Result
+                AI Tahlil Natijasi
               </CardTitle>
               <CardDescription>
-                Powered by advanced AI search technology
+                Ilg'or AI qidiruv texnologiyasi bilan ta'minlangan
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
@@ -393,7 +393,7 @@ export default function CalorieConverter() {
               {aiSearching && (
                 <div className="flex items-center gap-2 mt-4 text-muted-foreground">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span className="text-sm">AI is analyzing...</span>
+                  <span className="text-sm">AI tahlil qilmoqda...</span>
                 </div>
               )}
             </CardContent>
@@ -407,11 +407,11 @@ export default function CalorieConverter() {
                 <div>
                   <CardTitle className="text-2xl xl:text-3xl">{selectedFood.name}</CardTitle>
                   <CardDescription className="text-base mt-1">
-                    Category: {selectedFood.category}
+                    Turkum: {selectedFood.category}
                   </CardDescription>
                 </div>
                 <Badge variant="outline" className="text-lg px-4 py-2">
-                  Per 100g
+                  100g uchun
                 </Badge>
               </div>
             </CardHeader>
@@ -422,7 +422,7 @@ export default function CalorieConverter() {
                     <Flame className="w-8 h-8" />
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Calories</p>
+                    <p className="text-sm text-muted-foreground">Kaloriya</p>
                     <p className="text-3xl xl:text-4xl font-bold text-accent">
                       {selectedFood.calories}
                     </p>
@@ -432,7 +432,7 @@ export default function CalorieConverter() {
                 <div className="grid grid-cols-2 gap-4">
                   {selectedFood.protein !== undefined && (
                     <div className="p-4 bg-primary/5 rounded-lg border">
-                      <p className="text-sm text-muted-foreground mb-1">Protein</p>
+                      <p className="text-sm text-muted-foreground mb-1">Oqsil</p>
                       <p className="text-xl xl:text-2xl font-semibold text-primary">
                         {selectedFood.protein}g
                       </p>
@@ -440,7 +440,7 @@ export default function CalorieConverter() {
                   )}
                   {selectedFood.carbs !== undefined && (
                     <div className="p-4 bg-primary/5 rounded-lg border">
-                      <p className="text-sm text-muted-foreground mb-1">Carbs</p>
+                      <p className="text-sm text-muted-foreground mb-1">Uglevodlar</p>
                       <p className="text-xl xl:text-2xl font-semibold text-primary">
                         {selectedFood.carbs}g
                       </p>
@@ -448,7 +448,7 @@ export default function CalorieConverter() {
                   )}
                   {selectedFood.fat !== undefined && (
                     <div className="p-4 bg-primary/5 rounded-lg border">
-                      <p className="text-sm text-muted-foreground mb-1">Fat</p>
+                      <p className="text-sm text-muted-foreground mb-1">Yog'</p>
                       <p className="text-xl xl:text-2xl font-semibold text-primary">
                         {selectedFood.fat}g
                       </p>
@@ -456,7 +456,7 @@ export default function CalorieConverter() {
                   )}
                   {selectedFood.fiber !== undefined && (
                     <div className="p-4 bg-primary/5 rounded-lg border">
-                      <p className="text-sm text-muted-foreground mb-1">Fiber</p>
+                      <p className="text-sm text-muted-foreground mb-1">Tola</p>
                       <p className="text-xl xl:text-2xl font-semibold text-primary">
                         {selectedFood.fiber}g
                       </p>
@@ -474,7 +474,7 @@ export default function CalorieConverter() {
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
                   <Clock className="w-5 h-5 text-primary" />
-                  Recent Searches
+                  So'nggi Qidiruvlar
                 </CardTitle>
                 <Button
                   variant="ghost"
@@ -482,7 +482,7 @@ export default function CalorieConverter() {
                   onClick={clearHistory}
                   className="text-muted-foreground hover:text-destructive"
                 >
-                  Clear History
+                  Tarixni Tozalash
                 </Button>
               </div>
             </CardHeader>
@@ -505,8 +505,8 @@ export default function CalorieConverter() {
         )}
 
         <div className="text-center text-sm text-muted-foreground pt-4">
-          <p>All nutritional values are per 100g serving</p>
-          <p className="mt-1">Database contains {foodDatabase.length} common food items</p>
+          <p>Barcha ozuqaviy qiymatlar 100g uchun ko'rsatilgan</p>
+          <p className="mt-1">Ma'lumotlar bazasida {foodDatabase.length} ta umumiy oziq-ovqat mavjud</p>
         </div>
       </div>
     </div>

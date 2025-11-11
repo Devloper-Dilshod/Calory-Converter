@@ -45,7 +45,7 @@ export async function searchFoodWithAI(
         role: 'user',
         parts: [
           {
-            text: `Please provide detailed nutritional information for "${query}". Include calories per 100g, protein, carbohydrates, fat, and fiber content. Format the response in a clear, structured way.`
+            text: `"${query}" oziq-ovqati uchun batafsil ozuqaviy ma'lumotlarni bering. 100g uchun kaloriya, oqsil, uglevodlar, yog' va tola miqdorini kiriting. Javobni aniq va tuzilgan shaklda bering. Javobni faqat o'zbek tilida yozing.`
           }
         ]
       }
@@ -118,7 +118,7 @@ export async function analyzeFoodImage(
             }
           },
           {
-            text: 'Please analyze this food image and provide detailed nutritional information. Include the food name, calories per 100g, protein, carbohydrates, fat, and fiber content. If multiple food items are visible, provide information for each. Format the response in a clear, structured way.'
+            text: 'Iltimos, ushbu ovqat rasmini tahlil qiling va batafsil ozuqaviy ma\'lumotlarni bering. Ovqat nomini, 100g uchun kaloriya, oqsil, uglevodlar, yog\' va tola miqdorini kiriting. Agar bir nechta oziq-ovqat ko\'rinsa, har biri uchun ma\'lumot bering. Javobni aniq va tuzilgan shaklda bering. Javobni faqat o\'zbek tilida yozing.'
           }
         ]
       }

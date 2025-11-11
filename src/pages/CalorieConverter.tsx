@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { foodDatabase } from '@/data/foodDatabase';
 import { searchFoodWithAI, analyzeFoodImage } from '@/services/aiSearchService';
 import { compressImage, formatFileSize, validateImageFile } from '@/lib/imageCompression';
+import { parseAIResponse, convertToFoodItem } from '@/lib/aiResponseParser';
 import { supabase } from '@/db/supabase';
 import type { FoodItem, SearchHistoryItem } from '@/types';
 
@@ -22,6 +23,7 @@ export default function CalorieConverter() {
   const [searchHistory, setSearchHistory] = useState<SearchHistoryItem[]>([]);
   const [aiSearching, setAiSearching] = useState(false);
   const [aiResult, setAiResult] = useState('');
+  const [aiParsedFoods, setAiParsedFoods] = useState<FoodItem[]>([]);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
@@ -97,6 +99,7 @@ export default function CalorieConverter() {
 
     setAiSearching(true);
     setAiResult('');
+    setAiParsedFoods([]);
     setSelectedFood(null);
 
     try {
@@ -106,9 +109,21 @@ export default function CalorieConverter() {
         setAiResult(fullText);
       });
 
+      // Parse the AI response
+      const parsedFoods = parseAIResponse(fullText);
+      const foodItems = parsedFoods.map((pf, idx) => 
+        convertToFoodItem(pf, `ai-${Date.now()}-${idx}`)
+      );
+      setAiParsedFoods(foodItems);
+
+      // If only one food found, select it automatically
+      if (foodItems.length === 1) {
+        setSelectedFood(foodItems[0]);
+      }
+
       toast({
         title: 'AI Qidiruv Yakunlandi',
-        description: 'Ozuqaviy ma\'lumotlar muvaffaqiyatli olindi'
+        description: `${foodItems.length} ta oziq-ovqat topildi`
       });
     } catch (error) {
       console.error('AI search error:', error);
@@ -185,10 +200,22 @@ export default function CalorieConverter() {
             setAiResult(fullText);
           });
 
+          // Parse the AI response
+          const parsedFoods = parseAIResponse(fullText);
+          const foodItems = parsedFoods.map((pf, idx) => 
+            convertToFoodItem(pf, `ai-img-${Date.now()}-${idx}`)
+          );
+          setAiParsedFoods(foodItems);
+
+          // If only one food found, select it automatically
+          if (foodItems.length === 1) {
+            setSelectedFood(foodItems[0]);
+          }
+
           setUploadProgress(100);
           toast({
             title: 'Tahlil Yakunlandi',
-            description: 'Ovqat rasmi muvaffaqiyatli tahlil qilindi'
+            description: `${foodItems.length} ta oziq-ovqat topildi`
           });
         } catch (error) {
           console.error('Image analysis error:', error);
@@ -373,7 +400,68 @@ export default function CalorieConverter() {
           </Card>
         )}
 
-        {aiResult && (
+        {aiParsedFoods.length > 0 && (
+          <Card className="shadow-lg border-2 border-accent/30">
+            <CardHeader className="bg-accent/10">
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-accent" />
+                AI Tahlil Natijalari
+              </CardTitle>
+              <CardDescription>
+                {aiParsedFoods.length} ta oziq-ovqat topildi
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                {aiParsedFoods.map((food) => (
+                  <button
+                    key={food.id}
+                    onClick={() => setSelectedFood(food)}
+                    className="text-left p-4 rounded-lg border-2 hover:border-accent hover:bg-accent/5 transition-all"
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div>
+                        <h3 className="font-semibold text-lg">{food.name}</h3>
+                        <p className="text-sm text-muted-foreground">{food.category}</p>
+                      </div>
+                      <Badge variant="secondary" className="ml-2">
+                        {food.calories} kkal
+                      </Badge>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-sm mt-3">
+                      {food.protein !== undefined && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Oqsil:</span>
+                          <span className="font-medium">{food.protein}g</span>
+                        </div>
+                      )}
+                      {food.carbs !== undefined && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Uglevodlar:</span>
+                          <span className="font-medium">{food.carbs}g</span>
+                        </div>
+                      )}
+                      {food.fat !== undefined && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Yog':</span>
+                          <span className="font-medium">{food.fat}g</span>
+                        </div>
+                      )}
+                      {food.fiber !== undefined && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Tola:</span>
+                          <span className="font-medium">{food.fiber}g</span>
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {aiResult && aiParsedFoods.length === 0 && (
           <Card className="shadow-lg border-2 border-accent/30 bg-gradient-to-br from-card to-accent/5">
             <CardHeader className="bg-accent/10">
               <CardTitle className="flex items-center gap-2">

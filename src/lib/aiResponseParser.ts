@@ -13,79 +13,199 @@ export interface ParsedAIFood {
 export function parseAIResponse(aiText: string): ParsedAIFood[] {
   const foods: ParsedAIFood[] = [];
   
-  // Split by common delimiters for multiple foods
-  const sections = aiText.split(/\n\n+|\d+\.\s+(?=[A-ZА-Я])/);
+  // Try to extract food name from the first line
+  const firstLine = aiText.split('\n')[0];
+  let foodName = '';
   
-  for (const section of sections) {
-    if (section.trim().length < 10) continue;
-    
-    const food: ParsedAIFood = {
-      name: '',
-      category: undefined,
-      calories: undefined,
-      protein: undefined,
-      carbs: undefined,
-      fat: undefined,
-      fiber: undefined
-    };
-    
-    // Extract food name (usually first line or after number)
-    const nameMatch = section.match(/^[*#\s]*(\d+[\.)]\s*)?([A-ZА-ЯЎҚҒҲa-zа-яўқғҳ\s'-]+?)(?:\s*[-:]\s*|\n)/);
-    if (nameMatch) {
-      food.name = nameMatch[2].trim();
+  // Match patterns like "Qora shokoladning 100 grammi uchun" or just "Qora shokolad"
+  const namePatterns = [
+    /^([A-ZА-ЯЎҚҒҲa-zа-яўқғҳ\s'-]+?)(?:ning|ni)?\s+(?:100\s*gramm?i?\s+uchun|uchun)/i,
+    /^([A-ZА-ЯЎҚҒҲa-zа-яўқғҳ\s'-]+?)(?:\s*[-:]\s*|\s+uchun)/i,
+    /^([A-ZА-ЯЎҚҒҲa-zа-яўқғҳ\s'-]+?)$/i
+  ];
+  
+  for (const pattern of namePatterns) {
+    const match = firstLine.match(pattern);
+    if (match) {
+      foodName = match[1].trim();
+      break;
     }
-    
-    // If no name found, try to extract from first meaningful line
-    if (!food.name) {
-      const lines = section.split('\n').filter(l => l.trim().length > 0);
-      if (lines.length > 0) {
-        food.name = lines[0].replace(/^[*#\s\d\.)]+/, '').trim();
+  }
+  
+  // If still no name, use a generic name
+  if (!foodName) {
+    foodName = 'Tahlil qilingan ovqat';
+  }
+  
+  const food: ParsedAIFood = {
+    name: foodName,
+    category: 'AI Tahlili',
+    calories: undefined,
+    protein: undefined,
+    carbs: undefined,
+    fat: undefined,
+    fiber: undefined
+  };
+  
+  // Extract calories - handle ranges and "Taxminan" (approximately)
+  const caloriesPatterns = [
+    /(?:kaloriya|calories?|energiya)[\s:*]*(?:taxminan\s+)?(\d+)(?:\s*-\s*(\d+))?\s*(?:kkal|kcal)/i,
+    /(?:kaloriya|calories?|energiya)[\s:*]*(\d+)(?:\s*-\s*(\d+))?\s*(?:kkal|kcal)/i
+  ];
+  
+  for (const pattern of caloriesPatterns) {
+    const match = aiText.match(pattern);
+    if (match) {
+      if (match[2]) {
+        // If range, take average
+        food.calories = Math.round((parseInt(match[1]) + parseInt(match[2])) / 2);
+      } else {
+        food.calories = parseInt(match[1]);
       }
+      break;
     }
-    
-    // Extract category
-    const categoryMatch = section.match(/(?:turkum|category|toifa|tur)[\s:]*([A-ZА-ЯЎҚҒҲa-zа-яўқғҳ\s]+?)(?:\n|$)/i);
-    if (categoryMatch) {
-      food.category = categoryMatch[1].trim();
+  }
+  
+  // Extract protein - handle ranges and "Taxminan"
+  const proteinPatterns = [
+    /(?:oqsil|protein|belok)[\s:*]*(?:taxminan\s+)?(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*g/i
+  ];
+  
+  for (const pattern of proteinPatterns) {
+    const match = aiText.match(pattern);
+    if (match) {
+      if (match[2]) {
+        food.protein = parseFloat(((parseFloat(match[1]) + parseFloat(match[2])) / 2).toFixed(1));
+      } else {
+        food.protein = parseFloat(match[1]);
+      }
+      break;
     }
-    
-    // Extract calories (per 100g)
-    const caloriesMatch = section.match(/(?:kaloriya|calories?|energiya)[\s:]*(\d+(?:\.\d+)?)\s*(?:kkal|kcal)?/i);
-    if (caloriesMatch) {
-      food.calories = parseFloat(caloriesMatch[1]);
+  }
+  
+  // Extract carbs - handle ranges and "Taxminan"
+  const carbsPatterns = [
+    /(?:uglevodlar|carbohydrates?|carbs|uglevod)[\s:*]*(?:taxminan\s+)?(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*g/i
+  ];
+  
+  for (const pattern of carbsPatterns) {
+    const match = aiText.match(pattern);
+    if (match) {
+      if (match[2]) {
+        food.carbs = parseFloat(((parseFloat(match[1]) + parseFloat(match[2])) / 2).toFixed(1));
+      } else {
+        food.carbs = parseFloat(match[1]);
+      }
+      break;
     }
-    
-    // Extract protein
-    const proteinMatch = section.match(/(?:oqsil|protein|belok)[\s:]*(\d+(?:\.\d+)?)\s*g/i);
-    if (proteinMatch) {
-      food.protein = parseFloat(proteinMatch[1]);
+  }
+  
+  // Extract fat - handle ranges and "Taxminan", handle special characters
+  const fatPatterns = [
+    /(?:yog[ʻ']|yog|fat|zhir)[\s:*]*(?:taxminan\s+)?(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*g/i
+  ];
+  
+  for (const pattern of fatPatterns) {
+    const match = aiText.match(pattern);
+    if (match) {
+      if (match[2]) {
+        food.fat = parseFloat(((parseFloat(match[1]) + parseFloat(match[2])) / 2).toFixed(1));
+      } else {
+        food.fat = parseFloat(match[1]);
+      }
+      break;
     }
-    
-    // Extract carbs
-    const carbsMatch = section.match(/(?:uglevodlar|carbohydrates?|carbs|uglevod)[\s:]*(\d+(?:\.\d+)?)\s*g/i);
-    if (carbsMatch) {
-      food.carbs = parseFloat(carbsMatch[1]);
+  }
+  
+  // Extract fiber - handle ranges and "Taxminan"
+  const fiberPatterns = [
+    /(?:tola|fiber|tolalar|kletchatka)[\s:*]*(?:taxminan\s+)?(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*g/i
+  ];
+  
+  for (const pattern of fiberPatterns) {
+    const match = aiText.match(pattern);
+    if (match) {
+      if (match[2]) {
+        food.fiber = parseFloat(((parseFloat(match[1]) + parseFloat(match[2])) / 2).toFixed(1));
+      } else {
+        food.fiber = parseFloat(match[1]);
+      }
+      break;
     }
-    
-    // Extract fat
-    const fatMatch = section.match(/(?:yog'|yog|fat|zhir)[\s:]*(\d+(?:\.\d+)?)\s*g/i);
-    if (fatMatch) {
-      food.fat = parseFloat(fatMatch[1]);
-    }
-    
-    // Extract fiber
-    const fiberMatch = section.match(/(?:tola|fiber|tolalar|kletchatka)[\s:]*(\d+(?:\.\d+)?)\s*g/i);
-    if (fiberMatch) {
-      food.fiber = parseFloat(fiberMatch[1]);
-    }
-    
-    // Only add if we have at least a name and calories
-    if (food.name && food.calories !== undefined) {
-      foods.push(food);
+  }
+  
+  // Only add if we have at least calories
+  if (food.calories !== undefined) {
+    foods.push(food);
+  }
+  
+  // Try to find multiple foods if the text contains numbered lists
+  const sections = aiText.split(/\n\s*\d+\.\s+/);
+  if (sections.length > 2) {
+    // Multiple foods detected, parse each section
+    for (let i = 1; i < sections.length; i++) {
+      const section = sections[i];
+      const additionalFood = parseSingleFood(section);
+      if (additionalFood && additionalFood.calories !== undefined) {
+        foods.push(additionalFood);
+      }
     }
   }
   
   return foods;
+}
+
+function parseSingleFood(text: string): ParsedAIFood | null {
+  const lines = text.split('\n').filter(l => l.trim().length > 0);
+  if (lines.length === 0) return null;
+  
+  const food: ParsedAIFood = {
+    name: lines[0].trim().replace(/^[*#\s\d\.)]+/, ''),
+    category: 'AI Tahlili',
+    calories: undefined,
+    protein: undefined,
+    carbs: undefined,
+    fat: undefined,
+    fiber: undefined
+  };
+  
+  // Extract nutritional values
+  const caloriesMatch = text.match(/(?:kaloriya|calories?)[\s:*]*(?:taxminan\s+)?(\d+)(?:\s*-\s*(\d+))?\s*(?:kkal|kcal)/i);
+  if (caloriesMatch) {
+    food.calories = caloriesMatch[2] 
+      ? Math.round((parseInt(caloriesMatch[1]) + parseInt(caloriesMatch[2])) / 2)
+      : parseInt(caloriesMatch[1]);
+  }
+  
+  const proteinMatch = text.match(/(?:oqsil|protein)[\s:*]*(?:taxminan\s+)?(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*g/i);
+  if (proteinMatch) {
+    food.protein = proteinMatch[2]
+      ? parseFloat(((parseFloat(proteinMatch[1]) + parseFloat(proteinMatch[2])) / 2).toFixed(1))
+      : parseFloat(proteinMatch[1]);
+  }
+  
+  const carbsMatch = text.match(/(?:uglevodlar|carbs?)[\s:*]*(?:taxminan\s+)?(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*g/i);
+  if (carbsMatch) {
+    food.carbs = carbsMatch[2]
+      ? parseFloat(((parseFloat(carbsMatch[1]) + parseFloat(carbsMatch[2])) / 2).toFixed(1))
+      : parseFloat(carbsMatch[1]);
+  }
+  
+  const fatMatch = text.match(/(?:yog[ʻ']|yog|fat)[\s:*]*(?:taxminan\s+)?(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*g/i);
+  if (fatMatch) {
+    food.fat = fatMatch[2]
+      ? parseFloat(((parseFloat(fatMatch[1]) + parseFloat(fatMatch[2])) / 2).toFixed(1))
+      : parseFloat(fatMatch[1]);
+  }
+  
+  const fiberMatch = text.match(/(?:tola|fiber)[\s:*]*(?:taxminan\s+)?(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*g/i);
+  if (fiberMatch) {
+    food.fiber = fiberMatch[2]
+      ? parseFloat(((parseFloat(fiberMatch[1]) + parseFloat(fiberMatch[2])) / 2).toFixed(1))
+      : parseFloat(fiberMatch[1]);
+  }
+  
+  return food;
 }
 
 export function convertToFoodItem(parsedFood: ParsedAIFood, id: string): FoodItem {

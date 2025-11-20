@@ -1,5 +1,4 @@
-# Calorie Converter Requirements Document
-
+# Calorie Converter Requirements Document\n
 ## 1. Tool Overview
 ### 1.1 Tool Name
 Calorie Converter
@@ -18,18 +17,12 @@ A convenient online tool that allows users to quickly look up the calorie conten
 - AI analyzes the uploaded image to identify food items
 - Automatic calorie calculation based on recognized foods
 - Support for multiple food items in a single image
-- Automatic image compression for files over 1MB
-- Support for JPEG, PNG, GIF, WEBP, and AVIF formats
-
-### 2.3 AI Text Search
+\n### 2.3 AI Text Search
 - Enhanced search with AI understanding of food descriptions
 - Smart recognition of food names with variations and synonyms
 - Contextual understanding for better search results
-- Real-time streaming responses from AI
-
-### 2.4 Calorie Display
-- Display calorie content per 100g serving
-- Show additional nutritional information when available
+\n### 2.4 Calorie Display
+- Display calorie content per 100g serving\n- Show additional nutritional information when available
 - Clear and easy-to-read format for calorie information
 
 ### 2.5 Search History
@@ -37,13 +30,18 @@ A convenient online tool that allows users to quickly look up the calorie conten
 - Allow users to quickly access previously searched items
 - Save both text searches and image uploads
 
+### 2.6 Text-to-Speech
+- Provide voice playback of calorie and nutritional information
+- Users can click a speaker icon to hear the results read aloud
+- Support for multiple languages based on user preference
+- Clear pronunciation of food names and numerical values
+
 ## 3. Design Style
 ### 3.1 Color Scheme
 - Primary color: Fresh green (#4CAF50) representing health and nutrition
 - Secondary color: Light gray (#F5F5F5) for background elements
 - Accent color: Orange (#FF9800) for highlighting calorie numbers
-
-### 3.2 Visual Details
+\n### 3.2 Visual Details
 - Clean, rounded corners (8px radius) for input fields and buttons
 - Subtle shadows for depth and modern appearance
 - Simple, outlined icons for search and nutrition symbols
@@ -51,26 +49,6 @@ A convenient online tool that allows users to quickly look up the calorie conten
 ### 3.3 Layout Style
 - Centered, card-based layout with focus on the search functionality
 - Minimalist design with plenty of white space
-- Mobile-responsive grid system for optimal viewing on all devices
-
-## 4. Technical Implementation
-### 4.1 Database
-- Comprehensive food database with 50+ common food items
-- Nutritional information including calories, protein, carbs, fat, and fiber
-- Categorized by food type (Fruits, Vegetables, Meat, Seafood, etc.)
-
-### 4.2 AI Integration
-- Gemini 2.5 Flash AI model for image and text analysis
-- Streaming responses for real-time feedback
-- Web-grounded search for accurate nutritional information
-
-### 4.3 Image Storage
-- Supabase Storage for uploaded images
-- Automatic compression to meet 1MB limit
-- Public access bucket for easy image retrieval
-
-### 4.4 User Experience
-- Real-time upload progress indicators
-- Toast notifications for user feedback
-- Loading states for AI processing
-- Error handling with clear messages
+- Mobile-responsive grid system for optimal viewing on all devices\n
+## 4. Reference Images
+- Design reference: image.png (nutritional information display interface)

@@ -1,15 +1,17 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Search, Clock, Flame, Apple, Upload, Sparkles, Loader2, Image as ImageIcon } from 'lucide-react';
+import { Search, Clock, Flame, Apple, Upload, Sparkles, Loader2, Image as ImageIcon, Volume2, VolumeX } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { foodDatabase } from '@/data/foodDatabase';
 import { searchFoodWithAI, analyzeFoodImage } from '@/services/aiSearchService';
 import { compressImage, formatFileSize, validateImageFile } from '@/lib/imageCompression';
 import { parseAIResponse, convertToFoodItem } from '@/lib/aiResponseParser';
+import { ttsService, speakFood } from '@/lib/textToSpeech';
 import { supabase } from '@/db/supabase';
 import type { FoodItem, SearchHistoryItem } from '@/types';
 
@@ -27,6 +29,7 @@ export default function CalorieConverter() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -243,9 +246,44 @@ export default function CalorieConverter() {
     }
   };
 
+  const handleSpeak = async (food: FoodItem) => {
+    if (!ttsService.isSupported()) {
+      toast({
+        title: 'Qo\'llab-quvvatlanmaydi',
+        description: 'Brauzeringiz ovozli o\'qishni qo\'llab-quvvatlamaydi',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    if (isSpeaking) {
+      ttsService.stop();
+      setIsSpeaking(false);
+      return;
+    }
+
+    try {
+      setIsSpeaking(true);
+      await speakFood(food);
+      setIsSpeaking(false);
+    } catch (error) {
+      console.error('TTS error:', error);
+      setIsSpeaking(false);
+      toast({
+        title: 'Xato',
+        description: error instanceof Error ? error.message : 'Ovozli o\'qishda xatolik yuz berdi',
+        variant: 'destructive'
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/20 py-8 px-4">
       <div className="max-w-4xl mx-auto space-y-6">
+        <div className="flex justify-end mb-4">
+          <ThemeToggle />
+        </div>
+        
         <div className="text-center space-y-3 mb-8">
           <div className="flex items-center justify-center gap-2 mb-2">
             <Apple className="w-10 h-10 text-primary" />
@@ -492,15 +530,31 @@ export default function CalorieConverter() {
           <Card className="shadow-lg border-2 border-primary/20">
             <CardHeader className="bg-primary/5">
               <div className="flex items-start justify-between">
-                <div>
+                <div className="flex-1">
                   <CardTitle className="text-2xl xl:text-3xl">{selectedFood.name}</CardTitle>
                   <CardDescription className="text-base mt-1">
                     Turkum: {selectedFood.category}
                   </CardDescription>
                 </div>
-                <Badge variant="outline" className="text-lg px-4 py-2">
-                  100g uchun
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="text-lg px-4 py-2">
+                    100g uchun
+                  </Badge>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => handleSpeak(selectedFood)}
+                    className="rounded-full"
+                    disabled={!ttsService.isSupported()}
+                    title={isSpeaking ? 'To\'xtatish' : 'Ovozli o\'qish'}
+                  >
+                    {isSpeaking ? (
+                      <VolumeX className="h-5 w-5" />
+                    ) : (
+                      <Volume2 className="h-5 w-5" />
+                    )}
+                  </Button>
+                </div>
               </div>
             </CardHeader>
             <CardContent className="pt-6">

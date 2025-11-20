@@ -1,4 +1,5 @@
 import type { FoodItem } from '@/types';
+import { numberToUzbek, convertNumbersInText } from './uzbekNumberToWords';
 
 export interface TTSOptions {
   lang?: string;
@@ -31,11 +32,16 @@ class TextToSpeechService {
       // Cancel any ongoing speech
       this.stop();
 
-      const utterance = new SpeechSynthesisUtterance(text);
+      // Barcha raqamlarni o'zbek tiliga o'girish
+      const uzbekText = convertNumbersInText(text);
+
+      const utterance = new SpeechSynthesisUtterance(uzbekText);
       
-      // Set language (Uzbek)
-      utterance.lang = options.lang || 'uz-UZ';
-      utterance.rate = options.rate || 0.9;
+      // Try different language codes for better Uzbek support
+      // uz-UZ might not be available, so we try Turkish (tr-TR) as fallback
+      // since Turkish and Uzbek are linguistically similar
+      utterance.lang = options.lang || 'tr-TR';
+      utterance.rate = options.rate || 0.85; // Biroz sekinroq o'qish
       utterance.pitch = options.pitch || 1;
       utterance.volume = options.volume || 1;
 
@@ -91,24 +97,34 @@ export function generateFoodSpeechText(food: FoodItem): string {
     text += `Turkum: ${food.category}. `;
   }
   
-  text += `100 gramm uchun ozuqaviy ma'lumotlar. `;
+  text += `Yuz gramm uchun ozuqaviy malumotlar. `;
   
-  text += `Kaloriya: ${food.calories} kilokaloriya. `;
+  // Kaloriya
+  const caloriesText = numberToUzbek(food.calories);
+  text += `Kaloriya: ${caloriesText} kilokaloriya. `;
   
+  // Oqsil
   if (food.protein !== undefined) {
-    text += `Oqsil: ${food.protein} gramm. `;
+    const proteinText = numberToUzbek(food.protein);
+    text += `Oqsil: ${proteinText} gramm. `;
   }
   
+  // Uglevodlar
   if (food.carbs !== undefined) {
-    text += `Uglevodlar: ${food.carbs} gramm. `;
+    const carbsText = numberToUzbek(food.carbs);
+    text += `Uglevodlar: ${carbsText} gramm. `;
   }
   
+  // Yog'
   if (food.fat !== undefined) {
-    text += `Yog': ${food.fat} gramm. `;
+    const fatText = numberToUzbek(food.fat);
+    text += `Yog: ${fatText} gramm. `;
   }
   
+  // Tola
   if (food.fiber !== undefined) {
-    text += `Tola: ${food.fiber} gramm. `;
+    const fiberText = numberToUzbek(food.fiber);
+    text += `Tola: ${fiberText} gramm. `;
   }
   
   return text;

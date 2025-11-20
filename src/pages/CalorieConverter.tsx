@@ -286,10 +286,25 @@ export default function CalorieConverter() {
         
         <div className="text-center space-y-3 mb-8">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <Apple className="w-10 h-10 text-primary" />
-            <h1 className="text-4xl xl:text-5xl font-bold text-foreground">
-              Kaloriya Konvertori
-            </h1>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="#5FB962E6"
+              width="34.625px"
+              height="40px"
+              viewBox="0 0 24 24"
+              stroke="#5FB962E6"
+              preserveAspectRatio="xMidYMid meet"
+              key="9c55f7ff-4184-46bc-a4d6-e1986fbf53b5"
+              className="w-10 h-10 text-primary"
+              data-href="/">
+              <g id="SVGRepo_bgCarrier" strokeWidth="0" />
+              <g id="SVGRepo_tracerCarrier" strokeLinecap="round" strokeLinejoin="round" />
+              <g id="SVGRepo_iconCarrier">
+                <path
+                  d="M12,1A11,11,0,1,0,23,12,11.013,11.013,0,0,0,12,1Zm0,2a9.01,9.01,0,0,1,8.941,8H16a1,1,0,0,0-.929.629L14,14.307,10.929,6.629a1,1,0,0,0-1.857,0L7.323,11H3.059A9.01,9.01,0,0,1,12,3Zm0,18a9.01,9.01,0,0,1-8.941-8H8a1,1,0,0,0,.928-.629L10,9.692l3.071,7.679a1,1,0,0,0,1.858,0L16.677,13h4.264A9.01,9.01,0,0,1,12,21Z" />
+              </g>
+            </svg>
+            <h1 className="text-4xl xl:text-5xl font-bold text-foreground">Kaloriya Konvertori</h1>
           </div>
           <p className="text-muted-foreground text-base xl:text-lg max-w-2xl mx-auto">
             Turli xil oziq-ovqatlarning kaloriya miqdori va ozuqaviy ma'lumotlarini tez qidiring
